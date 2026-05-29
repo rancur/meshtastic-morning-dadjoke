@@ -1,0 +1,19 @@
+[Unit]
+Description=morning-dadjoke: daily dad-joke broadcast
+
+[Timer]
+# Default fire: 07:00 local time, every day.
+# Override at install time with --on-calendar="..." (anything systemd accepts).
+OnCalendar={on_calendar}
+
+# If we missed a window (host was off), fire as soon as we're back.
+Persistent=true
+
+# Small jitter so multiple hosts on the same mesh don't all hit MeshMonitor
+# at exactly :00 (also: feels less robotic to the listening humans).
+RandomizedDelaySec=60s
+
+Unit=morning-dadjoke.service
+
+[Install]
+WantedBy=timers.target

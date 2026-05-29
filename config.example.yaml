@@ -1,0 +1,44 @@
+# meshtastic-morning-dadjoke — example config
+# Copy to config.yaml (gitignored) and edit. Environment variables override these.
+
+meshmonitor:
+  url: "http://localhost:8080"
+  api_token: "${MESHMONITOR_API_TOKEN}"
+  channel_index: 0
+
+  # Retry envelope for the MeshMonitor POST
+  retry_max_attempts: 3
+  retry_sleep_seconds: 30
+  retry_timeout_seconds: 15
+
+joke:
+  # Order in which sources are tried. First success wins.
+  # Valid values: icanhazdadjoke, local_pool
+  sources:
+    - icanhazdadjoke
+    - local_pool
+
+  # icanhazdadjoke is a free, no-auth dad-joke API.
+  # https://icanhazdadjoke.com/api
+  icanhazdadjoke_url: "https://icanhazdadjoke.com/"
+  icanhazdadjoke_user_agent: "meshtastic-morning-dadjoke (https://github.com/rancur/meshtastic-morning-dadjoke)"
+  icanhazdadjoke_timeout_seconds: 10
+
+  # Optional local YAML pool: { jokes: [ "joke 1", "joke 2", ... ] }
+  # Used as fallback when API unreachable, or as primary if you put local_pool first.
+  local_pool_path: ""
+
+message:
+  # Prepended to every joke. Set to "" for no prefix.
+  prefix: "Good morning!"
+  # Hard cap on Meshtastic message length (bytes).
+  # Jokes over this are SKIPPED (try next), not truncated mid-punchline.
+  max_bytes: 220
+
+# Cron-side double-fire guard: see README "Why is this so paranoid about
+# double-firing?". The CLI takes a flock on this path before posting.
+lockfile:
+  path: "/var/lock/morning-dadjoke.lock"
+
+logging:
+  level: INFO
